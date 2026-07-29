@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { prisma } from '../../../lib/prisma'
-import { salaSchema } from '../../../lib/validations'
+import { prisma } from '@/lib/prisma'
+import { salaSchema } from '@/lib/validations'
 import { z } from 'zod'
 
 // GET - Listar todas as salas

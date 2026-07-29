@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { prisma } from '../../../lib/prisma'
-import { reservaSchema } from '../../../lib/validations'
+import { prisma } from '@/lib/prisma'
+import { reservaSchema } from '@/lib/validations'
 
 // GET - Listar reservas
 export async function GET(request: NextRequest) {
