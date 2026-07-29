@@ -3,17 +3,16 @@
 import { useEffect, useState } from 'react';
 import { reservasService, salasService } from '@/app/api/services/api';
 import { ReservaCard } from '@/components/lists/ReservaCard';
+import { ReservaForm } from '@/components/forms/ReservaForm';
 import { Button } from '@/components/ui/Button';
 import { Select } from '@/components/ui/Select';
 import { 
   Plus, 
-  Filter, 
   Calendar, 
   Clock, 
   LayoutGrid,
   List,
-  Search,
-  ChevronDown
+  Search
 } from 'lucide-react';
 
 interface Sala {
@@ -45,6 +44,11 @@ export default function Home() {
   const [error, setError] = useState('');
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
   const [searchTerm, setSearchTerm] = useState('');
+  
+  // Estados do modal
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [editingReserva, setEditingReserva] = useState<any>(null);
+  const [isDeleting, setIsDeleting] = useState(false);
 
   const statusOptions = [
     { value: 'todas', label: 'Todas as reservas' },
@@ -78,18 +82,44 @@ export default function Home() {
     }
   };
 
-  const handleDelete = async (id: number) => {
-    if (!confirm('Tem certeza que deseja excluir esta reserva?')) return;
-    try {
-      await reservasService.delete(id);
-      await loadData();
-    } catch (err: any) {
-      alert(err.response?.data?.error || 'Erro ao excluir reserva');
+  // Abrir modal para nova reserva
+  const handleNewReserva = () => {
+    setEditingReserva(null);
+    setIsModalOpen(true);
+  };
+
+  // Abrir modal para editar reserva
+  const handleEdit = (id: number) => {
+    const reserva = reservas.find(r => r.id === id);
+    if (reserva) {
+      setEditingReserva({
+        ...reserva,
+        dataInicio: new Date(reserva.dataInicio).toISOString().slice(0, 16),
+        dataFim: new Date(reserva.dataFim).toISOString().slice(0, 16),
+      });
+      setIsModalOpen(true);
     }
   };
 
-  const handleEdit = (id: number) => {
-    alert(`Editar reserva ${id}`);
+  // Excluir reserva com confirmação
+  const handleDelete = async (id: number) => {
+    if (!confirm('Tem certeza que deseja excluir esta reserva?')) return;
+    
+    try {
+      setIsDeleting(true);
+      await reservasService.delete(id);
+      await loadData();
+      alert('✅ Reserva excluída com sucesso!');
+    } catch (err: any) {
+      alert(err.response?.data?.error || 'Erro ao excluir reserva');
+    } finally {
+      setIsDeleting(false);
+    }
+  };
+
+  // Callback após salvar reserva
+  const handleModalSuccess = () => {
+    loadData();
   };
 
   // Filtrar reservas por termo de busca
@@ -167,7 +197,7 @@ export default function Home() {
               </div>
             </div>
             <Button 
-              onClick={() => alert('Nova reserva')} 
+              onClick={handleNewReserva} 
               className="mt-4 sm:mt-0 bg-white text-blue-600 hover:bg-blue-50 shadow-lg hover:shadow-xl transition-all duration-300"
             >
               <Plus className="h-4 w-4 mr-2" />
@@ -307,6 +337,18 @@ export default function Home() {
           </div>
         )}
       </div>
+
+      {/* Modal de Reserva */}
+      <ReservaForm
+        isOpen={isModalOpen}
+        onClose={() => {
+          setIsModalOpen(false);
+          setEditingReserva(null);
+        }}
+        onSuccess={handleModalSuccess}
+        editingId={editingReserva?.id}
+        initialData={editingReserva}
+      />
     </div>
   );
 }
