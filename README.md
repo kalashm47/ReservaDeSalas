@@ -1,3 +1,6 @@
+Aqui está o README completo para você copiar e colar:
+
+```markdown
 # 📋 Sistema de Reserva de Salas
 
 [![Next.js](https://img.shields.io/badge/Next.js-16-black?style=flat-square&logo=next.js)](https://nextjs.org/)
@@ -12,7 +15,7 @@ Sistema completo para gestão de reservas de salas, desenvolvido como parte de u
 
 ## 🚀 Deploy
 
-**Link do Deploy:** [https://seu-projeto.vercel.app](https://seu-projeto.vercel.app)
+**Link do Deploy:** [https://reserva-de-salas-psi.vercel.app/](https://reserva-de-salas-psi.vercel.app/)
 
 ---
 
@@ -44,25 +47,310 @@ Sistema completo para gestão de reservas de salas, desenvolvido como parte de u
 - [x] **Camada de API própria** com checagem de conflito no servidor
 - [x] **Deploy acessível** (Vercel)
 
-### ⭐ Diferenciais
+## 🚀 Como Rodar do Zero
 
-- [ ] Autenticação
-- [ ] Testes da regra de conflito
-- [ ] Visualização em timeline/calendário
+### 📋 Pré-requisitos
+
+Antes de começar, certifique-se de ter instalado:
+
+- [Node.js](https://nodejs.org/) 18+ 
+- [Docker](https://www.docker.com/products/docker-desktop/) e Docker Compose
+- npm ou yarn
+- Git
 
 ---
 
-## 🚀 Como Rodar do Zero
-
-### Pré-requisitos
-
-- Node.js 18+
-- npm ou yarn
-
-### Passo a Passo
+### 🐳 Passo a Passo com Docker
 
 #### 1. Clone o repositório
 
 ```bash
-git clone https://github.com/seu-usuario/reserva-de-salas.git
-cd reserva-de-salas
+git clone https://github.com/kalashm47/ReservaDeSalas.git
+cd ReservaDeSalas
+```
+
+#### 2. Configure as variáveis de ambiente
+
+```bash
+# Copie o arquivo de exemplo
+cp .env.example .env.local
+```
+
+#### 3. Suba o container PostgreSQL
+
+```bash
+# Inicie o PostgreSQL com Docker
+docker-compose up -d
+```
+
+**Verifique se o container está rodando:**
+```bash
+docker ps
+# Você deve ver um container chamado "reserva-salas-db"
+```
+
+#### 4. Instale as dependências
+
+```bash
+npm install
+```
+
+#### 5. Configure o banco de dados
+
+```bash
+# Gere o Prisma Client
+npx prisma generate
+
+# Execute as migrações
+npx prisma db push
+
+# Popule com dados de exemplo
+npx prisma db seed
+```
+
+#### 6. Inicie o servidor de desenvolvimento
+
+```bash
+npm run dev
+```
+
+#### 7. Acesse no navegador
+
+```
+http://localhost:3000
+```
+
+#### 8. (Opcional) Visualize o banco de dados
+
+```bash
+npx prisma studio
+```
+
+---
+
+### 🔧 Comandos Docker Úteis
+
+| Comando | Descrição |
+|---------|-----------|
+| `docker-compose up -d` | Sobe o container PostgreSQL |
+| `docker-compose down` | Para e remove o container |
+| `docker-compose logs -f` | Visualiza logs em tempo real |
+| `docker ps` | Lista containers em execução |
+| `docker stop reserva-salas-db` | Para o container |
+| `docker start reserva-salas-db` | Inicia o container novamente |
+| `docker rm reserva-salas-db` | Remove o container |
+| `docker exec -it reserva-salas-db psql -U postgres` | Acessa o PostgreSQL via terminal |
+
+---
+
+### 🚀 Passo a Passo Rápido (Um Comando)
+
+Se preferir, use o script de setup automático:
+
+```bash
+# Setup completo (instala dependências, sobe DB, migra e seed)
+npm run setup
+
+# Inicie o servidor
+npm run dev
+```
+
+---
+
+### ⚠️ Solução de Problemas
+
+#### Erro: "Port 5432 already in use"
+
+O PostgreSQL já está rodando na sua máquina. Soluções:
+
+**Opção 1: Parar PostgreSQL local**
+```bash
+# Linux
+sudo systemctl stop postgresql
+
+# Mac
+brew services stop postgresql
+
+# Windows (como Administrador)
+net stop postgresql
+```
+
+**Opção 2: Usar porta diferente**
+
+Edite o arquivo `docker-compose.yml`:
+
+```yaml
+ports:
+  - "5433:5432"  # Mude para 5433
+```
+
+E atualize `.env.local`:
+
+```bash
+DATABASE_URL="postgresql://postgres:postgres@localhost:5433/reserva_salas?schema=public"
+```
+
+#### Erro: "Docker não está rodando"
+
+**Windows/Mac:**
+- Abra o Docker Desktop
+- Aguarde o ícone ficar verde
+
+**Linux:**
+```bash
+sudo systemctl start docker
+sudo systemctl enable docker  # Iniciar automaticamente
+```
+
+#### Erro: "Prisma Client not generated"
+
+```bash
+npx prisma generate
+```
+
+#### Erro: "Permission denied" no Linux
+
+```bash
+sudo chmod -R 777 node_modules
+# Ou use sem sudo:
+npm install --unsafe-perm
+```
+
+---
+
+### 🗄️ Estrutura do Banco de Dados
+
+O projeto usa PostgreSQL com as seguintes tabelas:
+
+#### Tabela `Sala`
+```sql
+- id: INT (PK)
+- nome: VARCHAR (UNIQUE)
+- capacidade: INT
+- createdAt: TIMESTAMP
+- updatedAt: TIMESTAMP
+```
+
+#### Tabela `Reserva`
+```sql
+- id: INT (PK)
+- salaId: INT (FK)
+- titulo: VARCHAR
+- descricao: VARCHAR (opcional)
+- participantes: INT
+- dataInicio: TIMESTAMP
+- dataFim: TIMESTAMP
+- status: VARCHAR (ativa/cancelada)
+- createdAt: TIMESTAMP
+- updatedAt: TIMESTAMP
+```
+
+**Índice único:** `(salaId, dataInicio, dataFim)` - evita conflitos de horário
+
+---
+
+### 🧪 Dados de Teste
+
+O seed cria automaticamente:
+
+#### Salas (5)
+- Sala A - Executiva (10 pessoas)
+- Sala B - Reuniões (6 pessoas)  
+- Sala C - Auditório (25 pessoas)
+- Sala D - Brainstorm (4 pessoas)
+- Sala E - Apresentações (15 pessoas)
+
+#### Reservas (4)
+- Reunião de Planejamento (Sala A)
+- Daily Scrum (Sala B)
+- Apresentação para Cliente (Sala C)
+- Workshop de Design (Sala D)
+
+---
+
+### 🔄 Alternar entre Local e Produção
+
+#### Desenvolvimento (PostgreSQL local com Docker)
+```bash
+# .env.local
+DATABASE_URL="postgresql://postgres:postgres@localhost:5432/reserva_salas?schema=public"
+DIRECT_URL="postgresql://postgres:postgres@localhost:5432/reserva_salas?schema=public"
+```
+
+#### Produção (Supabase)
+```bash
+# .env.production
+DATABASE_URL="postgresql://postgres:[senha]@db.[projeto].supabase.co:5432/postgres"
+DIRECT_URL="postgresql://postgres:[senha]@db.[projeto].supabase.co:5432/postgres"
+```
+
+---
+
+### 🧪 Testando a API
+
+#### Criar uma reserva
+```bash
+curl -X POST http://localhost:3000/api/reservas \
+  -H "Content-Type: application/json" \
+  -d '{
+    "salaId": 1,
+    "titulo": "Nova Reunião",
+    "descricao": "Discussão de projeto",
+    "participantes": 4,
+    "dataInicio": "2026-07-31T10:00:00.000Z",
+    "dataFim": "2026-07-31T11:00:00.000Z"
+  }'
+```
+
+#### Listar reservas
+```bash
+curl http://localhost:3000/api/reservas
+```
+
+#### Listar salas
+```bash
+curl http://localhost:3000/api/salas
+```
+
+---
+
+### 📁 Estrutura do Projeto
+
+```
+ReservaDeSalas/
+├── prisma/
+│   ├── schema.prisma    # Definição do banco de dados
+│   └── seed.ts          # Dados de exemplo
+├── src/
+│   ├── app/             # Rotas e páginas Next.js
+│   ├── components/      # Componentes React
+│   ├── lib/             # Utilitários e configurações
+│   └── types/           # Definições TypeScript
+├── public/              # Arquivos estáticos
+├── docker-compose.yml   # Configuração do PostgreSQL
+├── .env.example         # Modelo de variáveis de ambiente
+├── package.json         # Dependências e scripts
+└── README.md            # Este arquivo
+```
+
+---
+
+### 🤝 Como Contribuir
+
+1. Faça um Fork do projeto
+2. Crie sua branch de feature (`git checkout -b feature/MinhaFeature`)
+3. Commit suas mudanças (`git commit -m 'Adiciona MinhaFeature'`)
+4. Push para a branch (`git push origin feature/MinhaFeature`)
+5. Abra um Pull Request
+---
+
+### 🙏 Agradecimentos
+
+- [Next.js](https://nextjs.org/)
+- [Prisma](https://www.prisma.io/)
+- [Supabase](https://supabase.com/)
+- [Tailwind CSS](https://tailwindcss.com/)
+- [Vercel](https://vercel.com/)
+```
+
+Pronto! Agora é só copiar todo o conteúdo acima e colar no seu arquivo `README.md`. 🚀
