@@ -254,17 +254,7 @@ O seed cria automaticamente:
 
 #### Salas (5)
 - Sala A - Executiva (10 pessoas)
-- Sala B - Reuniões (6 pessoas)  
-- Sala C - Auditório (25 pessoas)
-- Sala D - Brainstorm (4 pessoas)
-- Sala E - Apresentações (15 pessoas)
-
-#### Reservas (4)
-- Reunião de Planejamento (Sala A)
-- Daily Scrum (Sala B)
-- Apresentação para Cliente (Sala C)
-- Workshop de Design (Sala D)
-
+- Sala B - Reuniões (5 pessoas)  
 ---
 
 ### 🔄 Alternar entre Local e Produção
