@@ -3,32 +3,32 @@ generator client {
 }
 
 datasource db {
-  provider = "postgresql"
-  url      = env("DATABASE_URL")
-   directUrl = env("DIRECT_URL")
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
 }
 
 model Sala {
-  id        Int       @id @default(autoincrement())
-  nome      String    @unique
+  id         Int       @id @default(autoincrement())
+  nome       String    @unique
   capacidade Int
-  reservas  Reserva[]
-  createdAt DateTime  @default(now())
-  updatedAt DateTime  @updatedAt
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+  reservas   Reserva[]
 }
 
 model Reserva {
-  id             Int      @id @default(autoincrement())
-  salaId         Int
-  sala           Sala     @relation(fields: [salaId], references: [id])
-  titulo         String
-  descricao      String?
-  participantes  Int
-  dataInicio     DateTime
-  dataFim        DateTime
-  status         String   @default("ativa") // ativa, cancelada, encerrada
-  createdAt      DateTime @default(now())
-  updatedAt      DateTime @updatedAt
+  id            Int      @id @default(autoincrement())
+  salaId        Int
+  titulo        String
+  descricao     String?
+  participantes Int
+  dataInicio    DateTime
+  dataFim       DateTime
+  status        String   @default("ativa")
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  sala          Sala     @relation(fields: [salaId], references: [id])
 
-  @@unique([salaId, dataInicio, dataFim]) // Prevenir conflitos
+  @@unique([salaId, dataInicio, dataFim])
 }
