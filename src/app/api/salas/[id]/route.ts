@@ -9,7 +9,7 @@ export async function GET(
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
-    const { id } = await params  // <-- AWAIT AQUI
+    const { id } = await params  
     const salaId = parseInt(id)
     
     if (isNaN(salaId)) {
@@ -51,7 +51,7 @@ export async function PUT(
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
-    const { id } = await params  // <-- AWAIT AQUI
+    const { id } = await params  
     const salaId = parseInt(id)
     
     if (isNaN(salaId)) {
@@ -120,7 +120,7 @@ export async function DELETE(
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
-    const { id } = await params  // <-- AWAIT AQUI
+    const { id } = await params  
     const salaId = parseInt(id)
     
     if (isNaN(salaId)) {
