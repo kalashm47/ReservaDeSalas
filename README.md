@@ -1,6 +1,4 @@
-Aqui está o README completo para você copiar e colar:
 
-```markdown
 # 📋 Sistema de Reserva de Salas
 
 [![Next.js](https://img.shields.io/badge/Next.js-16-black?style=flat-square&logo=next.js)](https://nextjs.org/)
@@ -47,6 +45,8 @@ Sistema completo para gestão de reservas de salas, desenvolvido como parte de u
 - [x] **Camada de API própria** com checagem de conflito no servidor
 - [x] **Deploy acessível** (Vercel)
 
+---
+
 ## 🚀 Como Rodar do Zero
 
 ### 📋 Pré-requisitos
@@ -67,7 +67,6 @@ Antes de começar, certifique-se de ter instalado:
 ```bash
 git clone https://github.com/kalashm47/ReservaDeSalas.git
 cd ReservaDeSalas
-```
 
 #### 2. Configure as variáveis de ambiente
 
@@ -353,4 +352,3 @@ ReservaDeSalas/
 - [Vercel](https://vercel.com/)
 ```
 
-Pronto! Agora é só copiar todo o conteúdo acima e colar no seu arquivo `README.md`. 🚀
